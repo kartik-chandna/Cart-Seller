@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isCustomer(customerId) {
+      return signedIn() && request.auth.uid == customerId;
+    }
+
+    function isVendor(vendorId) {
+      return signedIn() && (request.auth.token.vendorId == vendorId || request.auth.uid == vendorId);
+    }
+
+    function isProductionSnapshot(databaseId) {
+      return databaseId == "production";
+    }
+
+    function deliveredOrderExists(orderId, vendorId) {
+      return exists(/databases/$(database)/documents/orders/$(orderId)) &&
+        get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid &&
+        get(/databases/$(database)/documents/orders/$(orderId)).data.vendorId == vendorId &&
+        get(/databases/$(database)/documents/orders/$(orderId)).data.status == "delivered";
+    }
+
+    match /customers/{customerId} {
+      allow read, create, update: if isCustomer(customerId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if resource.data.active == true || isVendor(vendorId) || isAdmin();
+      allow create: if isVendor(vendorId) || isAdmin();
+      allow delete: if isAdmin();
+      allow update: if isVendor(vendorId) || isAdmin();
+    }
+
+    match /inventory/{inventoryId} {
+      allow read: if signedIn();
+      allow create: if (signedIn() && request.resource.data.vendorId == request.auth.uid) || isAdmin();
+      allow delete: if isAdmin();
+      allow update: if isVendor(resource.data.vendorId) || isAdmin();
+    }
+
+    match /app_databases/{databaseId} {
+      allow read, create, update: if signedIn() && isProductionSnapshot(databaseId);
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isCustomer(resource.data.customerId) || isVendor(resource.data.vendorId) || isAdmin();
+      allow create: if false;
+      allow update: if isAdmin() ||
+        (isVendor(resource.data.vendorId) &&
+          request.resource.data.diff(resource.data).changedKeys().hasOnly([
+            "status",
+            "vendorAcceptanceState",
+            "paymentStatus",
+            "acceptedAt",
+            "rejectedAt",
+            "completedAt",
+            "updatedAt"
+          ]));
+      allow delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn() &&
+        request.resource.data.customerId == request.auth.uid &&
+        request.resource.data.rating is int &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5 &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() > 0 &&
+        deliveredOrderExists(request.resource.data.orderId, request.resource.data.vendorId);
+      allow update, delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isCustomer(resource.data.customerId) || isVendor(resource.data.vendorId) || isAdmin();
+      allow write: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, update: if isAdmin() ||
+        (signedIn() && resource.data.recipientId == request.auth.uid) ||
+        (signedIn() && resource.data.recipientId == request.auth.token.vendorId);
+      allow create, delete: if isAdmin();
+    }
+
+    match /audit_events/{eventId} {
+      allow read: if isAdmin();
+      allow create: if signedIn();
+      allow update, delete: if false;
+    }
+
+    match /issue_events/{eventId} {
+      allow read, update: if isAdmin();
+      allow create: if signedIn();
+      allow delete: if false;
+    }
+
+    match /client_logs/{logId} {
+      allow create: if signedIn();
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+screenshots/
+tsconfig.tsbuildinfo
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+.firebaserc

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sensitive security report
+    url: https://github.com/kartik-chandna
+    about: Please contact the maintainer privately for secrets, auth bypasses, payment issues, or private data exposure.

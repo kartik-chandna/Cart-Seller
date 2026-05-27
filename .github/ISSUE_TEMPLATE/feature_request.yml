@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest a practical improvement
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user or operational problem should this solve?
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Primary audience
+      options:
+        - Customer
+        - Vendor
+        - Delivery runner
+        - Admin/support
+        - Developer/maintainer
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the smallest useful version.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks or tradeoffs
+      description: Note privacy, payment, location, vendor workload, or delivery operations concerns.
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Fit check
+      options:
+        - label: This keeps one-person cart vendors from needing to leave their cart.
+        - label: This avoids exposing secrets or sensitive user/vendor data.
+        - label: This can work before a full public launch.

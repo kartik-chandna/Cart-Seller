@@ -1,0 +1,30 @@
+{
+  "name": "cart-seller",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "deploy:firestore": "npx firebase-tools deploy --only firestore:rules,firestore:indexes",
+    "deploy:functions": "npx firebase-tools deploy --only functions",
+    "deploy:hosting": "npm run build && npx firebase-tools deploy --only hosting",
+    "deploy:hosting:preview": "npm run build && npx firebase-tools hosting:channel:deploy preview",
+    "deploy:prod": "npm run build && npx firebase-tools deploy --only hosting,firestore:rules,firestore:indexes,functions",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:distance": "node scripts/distance.test.mjs"
+  },
+  "dependencies": {
+    "firebase": "^12.13.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.14"
+  }
+}
