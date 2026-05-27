@@ -4,8 +4,6 @@
 
 Gully Cart is a pre-launch MVP for connecting nearby households with local fruit and vegetable cart vendors. It focuses on the operating reality of small movable carts: vendors can stay at the cart, update live stock and prices, accept nearby orders, and collect payment at the doorstep by cash or direct UPI.
 
-> Status: prototype and portfolio build. This repository is not connected to a live public marketplace yet.
-
 ## Why This Exists
 
 Street cart vendors already serve dense neighborhoods, but most digital commerce tools assume fixed stores, packaged inventory, and dedicated fulfillment teams. Gully Cart explores a lighter workflow for local produce:
